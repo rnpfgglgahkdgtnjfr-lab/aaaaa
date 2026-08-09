@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>한국판 지렁이 게임 | 실시간 멀티플레이어</title>
+    <meta name="description" content="한국판 지렁이 게임! 실제 플레이어와 겨루는 실시간 멀티플레이어 지렁이 키우기.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Start Menu Overlay -->
+    <div id="start-menu" class="overlay-panel">
+        <div class="glass-card menu-card">
+            <div class="logo-container">
+                <h1 class="logo-text">한국판 <span class="logo-highlight">지렁이 게임</span></h1>
+                <p class="logo-subtitle">REALTIME ONLINE ARENA</p>
+            </div>
+
+            <div class="input-group">
+                <label for="player-name">닉네임 입력</label>
+                <input type="text" id="player-name" maxlength="14" placeholder="닉네임을 입력하세요" value="지렁이왕" autocomplete="off">
+            </div>
+
+            <!-- Skin Selector -->
+            <div class="skin-selector">
+                <button id="btn-skin-prev" class="btn-arrow" aria-label="이전 스킨">&larr;</button>
+                <div class="skin-preview-wrapper">
+                    <canvas id="skin-preview-canvas" width="120" height="120"></canvas>
+                    <span id="skin-name" class="skin-label">Neon Cyber</span>
+                </div>
+                <button id="btn-skin-next" class="btn-arrow" aria-label="다음 스킨">&rarr;</button>
+            </div>
+
+            <button id="btn-play" class="btn-primary">게임 시작 (ONLINE)</button>
+            <button id="btn-admin-reset" class="btn-admin-reset hidden" type="button">🔄 서버 리셋</button>
+
+            <!-- Controls Guide (PC/Mobile adaptive) -->
+            <div class="controls-guide" id="controls-guide-pc">
+                <div class="guide-item">
+                    <span class="guide-icon">🖱️</span>
+                    <span>마우스 이동: 방향 조종</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon">⚡</span>
+                    <span>클릭 유지 / 스페이스바: 부스터</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon">☠️</span>
+                    <span>상대 몸통에 머리가 닿으면 사망</span>
+                </div>
+            </div>
+            <div class="controls-guide" id="controls-guide-mobile">
+                <div class="guide-item">
+                    <span class="guide-icon">🕹️</span>
+                    <span>왼쪽 조이스틱: 방향 조종</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon">⚡</span>
+                    <span>오른쪽 버튼 누르기: 부스터</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon">☠️</span>
+                    <span>상대 몸통에 머리가 닿으면 사망</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD Overlay (In-Game) -->
+    <div id="hud" class="hud-layer hidden">
+        <!-- Top Right: Leaderboard -->
+        <div class="hud-card leaderboard-card">
+            <h3>리더보드 🏆</h3>
+            <ol id="leaderboard-list">
+                <!-- Dynamically populated -->
+            </ol>
+        </div>
+
+        <!-- Bottom Left: Stats -->
+        <div class="hud-card stats-card">
+            <div class="stat-row">
+                <span class="stat-label">점수 / 길이:</span>
+                <span id="hud-score" class="stat-value">10</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">처치 수:</span>
+                <span id="hud-kills" class="stat-value">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">현재 순위:</span>
+                <span id="hud-rank" class="stat-value">#--</span>
+            </div>
+        </div>
+
+        <!-- Bottom Right: Minimap -->
+        <div class="hud-card minimap-card">
+            <canvas id="minimap-canvas" width="140" height="140"></canvas>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="btn-mute" class="hud-btn" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="btn-admin-reset-hud" class="hud-btn hud-btn-admin hidden" type="button" aria-label="서버 리셋">🔄</button>
+
+        <!-- Mobile Controls: Virtual Joystick + Boost Button -->
+        <div id="mobile-controls" class="mobile-controls-layer">
+            <!-- Left: Joystick -->
+            <div id="joystick-zone" class="joystick-zone">
+                <div id="joystick-base" class="joystick-base">
+                    <div id="joystick-knob" class="joystick-knob"></div>
+                </div>
+            </div>
+            <!-- Right: Boost Button -->
+            <div id="boost-zone" class="boost-zone">
+                <button id="boost-btn" class="boost-btn" aria-label="부스터">
+                    <span class="boost-icon">⚡</span>
+                    <span class="boost-label">부스터</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="overlay-panel hidden">
+        <div class="glass-card result-card">
+            <h2 class="result-title">GAME OVER</h2>
+            <p class="result-subtitle">다른 지렁이와 충돌했습니다!</p>
+
+            <div class="result-stats">
+                <div class="result-box">
+                    <span class="result-label">최종 점수</span>
+                    <span id="result-score" class="result-value">0</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">처치 수</span>
+                    <span id="result-kills" class="result-value">0</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">달성 순위</span>
+                    <span id="result-rank" class="result-value">#1</span>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="btn-restart" class="btn-primary">다시 플레이</button>
+                <button id="btn-menu" class="btn-secondary">메뉴로 이동</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/skins.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/food.js"></script>
+    <script src="js/worm.js"></script>
+    <script src="js/bot.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/network.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
